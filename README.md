@@ -15,13 +15,13 @@ npm run dev
 
 터미널에 표시되는 `http://127.0.0.1:3000` 또는 사용 가능한 다음 포트로 접속합니다. 같은 PC의 다른 프로젝트와 구분하기 위해 IPv4 주소를 사용합니다.
 
-| 화면 | 경로 | 기준 원본 |
-| --- | --- | --- |
-| 메인 | `/` | `https://www.robotis.com/shop/` |
-| 상품 목록 | `/products?category=2050` | `https://www.robotis.com/shop/list.php?ca_id=2050` |
-| 상품 상세 | `/products/905-0058-000` | `https://www.robotis.com/shop/item.php?it_id=905-0058-000` |
-| 메인관리 | `/admin/main` | 메인 구좌 설정·상품 배치 |
-| 상품관리 | `/admin/products` | 검색·등록·수정·선택 삭제 |
+| 화면      | 경로                      | 기준 원본                                                    |
+| --------- | ------------------------- | ------------------------------------------------------------ |
+| 메인      | `/`                       | `https://robotis-shop-six.vercel.app/`                       |
+| 상품 목록 | `/products?category=2050` | `https://robotis-shop-six.vercel.app/products?category=2050` |
+| 상품 상세 | `/products/902-0216-000`  | `https://robotis-shop-six.vercel.app/products/902-0216-000`  |
+| 메인관리  | `/admin/main`             | 메인 구좌 설정·상품 배치                                     |
+| 상품관리  | `/admin/products`         | 검색·등록·수정·선택 삭제                                     |
 
 ## 구현 범위
 
@@ -52,9 +52,9 @@ FIREBASE_ADMIN_KEY_PATH=./robotis-shop-firebase-adminsdk.json
 
 Vercel 프로젝트의 **Settings → Environment Variables**에 다음 두 값을 등록합니다.
 
-| 이름 | 값 | 타입 |
-| --- | --- | --- |
-| `NEXT_PUBLIC_FIREBASE_PROJECT_ID` | `robotis-shop` | Config |
+| 이름                                  | 값                                     | 타입   |
+| ------------------------------------- | -------------------------------------- | ------ |
+| `NEXT_PUBLIC_FIREBASE_PROJECT_ID`     | `robotis-shop`                         | Config |
 | `FIREBASE_ADMIN_SERVICE_ACCOUNT_JSON` | 로컬 서비스 계정 JSON 파일의 전체 내용 | Secret |
 
 배포할 환경(Production, 필요하면 Preview)을 선택하고 저장한 뒤 재배포합니다. JSON은 Base64로 변환하거나 추가 따옴표로 감싸지 않고 파일 내용 그대로 등록합니다. `private_key` 안의 `\n`도 그대로 유지합니다. 비공개 키가 포함된 값에는 `NEXT_PUBLIC_` 접두사를 붙이지 않습니다.
@@ -69,12 +69,12 @@ Vercel에는 `FIREBASE_ADMIN_KEY_PATH`를 등록할 필요가 없습니다. 앱�
 
 상품 이미지는 URL로 등록합니다. 기존 `/media/` 이미지, ROBOTIS의 `/data/` 이미지, Firebase Storage 및 Google Cloud Storage의 HTTPS 이미지 URL을 지원합니다.
 
-| 저장 위치 | 용도 |
-| --- | --- |
-| `products/{원본 상품코드}` | 상품명·실제 가격·사진·갤러리·카테고리·스펙·설명·관련 링크 |
-| `banners/{hero-N}` | 배너·모바일 이미지·선택 탭 이미지·대상 상품 또는 카테고리·노출 순서 |
-| `siteContent/home` | 메뉴, 메인 구좌별 타이틀·서브타이틀·노출 수·상품 ID와 순서, 로고, 원본 배송·교환 안내 |
-| `modelAssets/{UUID}` | 변환된 GLB의 파일명·용량·삼각형 수·원본 외형 치수·Blender 버전 |
+| 저장 위치                  | 용도                                                                                  |
+| -------------------------- | ------------------------------------------------------------------------------------- |
+| `products/{원본 상품코드}` | 상품명·실제 가격·사진·갤러리·카테고리·스펙·설명·관련 링크                             |
+| `banners/{hero-N}`         | 배너·모바일 이미지·선택 탭 이미지·대상 상품 또는 카테고리·노출 순서                   |
+| `siteContent/home`         | 메뉴, 메인 구좌별 타이틀·서브타이틀·노출 수·상품 ID와 순서, 로고, 원본 배송·교환 안내 |
+| `modelAssets/{UUID}`       | 변환된 GLB의 파일명·용량·삼각형 수·원본 외형 치수·Blender 버전                        |
 
 수집 범위는 지정한 메인과 다이나믹셀-Y 목록에 노출된 상품 및 배너가 연결하는 단일 상품입니다. 상품 30개와 배너 8개를 저장했습니다. 원본 전체 쇼핑몰을 수집한 것은 아닙니다. 수집하지 않은 카테고리는 빈 상태를 표시합니다.
 
@@ -119,18 +119,18 @@ Open CASCADE가 CAD 곡면을 메시로 만들고 Blender가 중심·크기·표
 
 Cloud Run의 저장소 빌드 설정은 다음과 같습니다.
 
-| 항목 | 값 |
-| --- | --- |
-| 저장소 / 브랜치 | `evvae-dev/robotis-shop` / `main` |
-| 빌드 방식 | Dockerfile |
-| Dockerfile 경로 | `Dockerfile` (저장소 루트) |
-| 빌드 컨텍스트 | `.` (저장소 루트) |
-| 컨테이너 포트 | `8080` |
-| 결제 / 확장 | 요청 기반 / 자동 확장 |
-| 최소 / 최대 인스턴스 | `0` / `1` |
-| CPU / 메모리 | 시작값 `1 vCPU` / `2 GiB`, 큰 모델은 실제 사용량 확인 후 조정 |
-| 컨테이너당 최대 동시 요청 | `1` |
-| 요청 제한 시간 | `420`초 |
+| 항목                      | 값                                                            |
+| ------------------------- | ------------------------------------------------------------- |
+| 저장소 / 브랜치           | `evvae-dev/robotis-shop` / `main`                             |
+| 빌드 방식                 | Dockerfile                                                    |
+| Dockerfile 경로           | `Dockerfile` (저장소 루트)                                    |
+| 빌드 컨텍스트             | `.` (저장소 루트)                                             |
+| 컨테이너 포트             | `8080`                                                        |
+| 결제 / 확장               | 요청 기반 / 자동 확장                                         |
+| 최소 / 최대 인스턴스      | `0` / `1`                                                     |
+| CPU / 메모리              | 시작값 `1 vCPU` / `2 GiB`, 큰 모델은 실제 사용량 확인 후 조정 |
+| 컨테이너당 최대 동시 요청 | `1`                                                           |
+| 요청 제한 시간            | `420`초                                                       |
 
 포트폴리오의 요청에 따라 Cloud Run API는 토큰 검사 없이 실행합니다. `CAD_API_TOKEN`은 사용하지 않습니다. Cloud Run의 공개 액세스를 허용해야 Vercel에서 호출할 수 있습니다. 공개된 변환 API의 외부 호출도 사용량에 포함됩니다.
 
@@ -140,10 +140,10 @@ Cloud Run의 저장소 빌드 설정은 다음과 같습니다.
 
 Vercel의 서버 전용 환경변수에 다음 값을 설정한 뒤 재배포합니다. 로컬 `.env.local`에서는 두 값을 비워 기존 Blender 변환과 로컬 파일 저장을 유지합니다.
 
-| 환경변수 | 값 |
-| --- | --- |
-| `CAD_API_URL` | `https://robotis-shop-git-610142854589.asia-northeast3.run.app` (`/convert` 제외) |
-| `CAD_STORAGE_BUCKET` | STEP 원본과 GLB를 영구 저장할 Cloud Storage 버킷 이름 (`gs://` 제외) |
+| 환경변수             | 값                                                                                |
+| -------------------- | --------------------------------------------------------------------------------- |
+| `CAD_API_URL`        | `https://robotis-shop-git-610142854589.asia-northeast3.run.app` (`/convert` 제외) |
+| `CAD_STORAGE_BUCKET` | STEP 원본과 GLB를 영구 저장할 Cloud Storage 버킷 이름 (`gs://` 제외)              |
 
 버킷은 Firebase 프로젝트의 기본 버킷일 필요가 없습니다. 기존 Cloud Run 프로젝트에 별도로 생성한 비공개 Google Cloud Storage 버킷을 사용할 수 있습니다. Vercel의 Firebase 서비스 계정에는 해당 버킷의 객체 목록 조회·읽기·쓰기·삭제 권한이 필요합니다. 버킷 단위로 `Storage Object Admin` 역할을 부여하면 됩니다. 버킷 전체를 공개하거나 브라우저에 서비스 계정 키를 전달하지 않습니다.
 
